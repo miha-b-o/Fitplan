@@ -69,7 +69,17 @@ input,select,textarea{width:100%;background:#111712;border:1px solid var(--line)
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const cfg=window.FITPLAN_CONFIG||{};
 const configured=cfg.supabaseUrl&&cfg.supabaseAnonKey;
-const supabase=configured?createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+// Seja ostane shranjena v tem brskalniku tudi po zaprtju aplikacije.
+// Ne uporabljamo sessionStorage; Supabase varno shrani in osvežuje prijavno sejo.
+const supabase=configured?createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true,
+    storage:window.localStorage,
+    storageKey:'fitplan-auth-session'
+  }
+}):null;
 let user=null,workouts=[];
 const slDate=d=>new Date(d).toLocaleDateString('sl-SI',{day:'2-digit',month:'2-digit',year:'numeric'});
 document.getElementById('today').textContent=new Date().toLocaleDateString('sl-SI',{weekday:'short',day:'numeric',month:'short'});
@@ -77,10 +87,29 @@ document.querySelectorAll('#muscles .chip').forEach(c=>c.onclick=()=>c.classList
 function authMsg(t){document.getElementById('authStatus').textContent=t}
 window.signIn=async()=>{if(!supabase){authMsg('Supabase še ni nastavljen. Najprej izpolni app-config.js.');return}let {data,error}=await supabase.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){authMsg(error.message);return}await startApp(data.user)};
 window.signUp=async()=>{if(!supabase){authMsg('Supabase še ni nastavljen. Najprej izpolni app-config.js.');return}let {data,error}=await supabase.auth.signUp({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){authMsg(error.message);return}authMsg(data.session?'Račun ustvarjen.':'Preveri e-pošto in potrdi registracijo.')};
-async function startApp(u){user=u;document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('firstName').textContent=(u.email||'športnik').split('@')[0];await loadWorkouts();render();show('home')}
-const {data:{session}}=supabase?await supabase.auth.getSession():{data:{session:null}};
+let appUserId=null;
+async function startApp(u){
+  if(!u)return;
+  user=u;
+  document.getElementById('auth').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('firstName').textContent=(u.email||'športnik').split('@')[0];
+  if(appUserId!==u.id){appUserId=u.id;workouts=[];await loadWorkouts();render();show('home')}
+}
+// Ob prvem odprtju obnovi shranjeno sejo. Ob osvežitvi tokena ostane uporabnik prijavljen.
+const {data:{session},error:sessionError}=supabase?await supabase.auth.getSession():{data:{session:null},error:null};
 if(session) await startApp(session.user);
-window.signOut=async()=>{await supabase.auth.signOut();user=null;workouts=[];document.getElementById('app').classList.add('hidden');document.getElementById('auth').classList.remove('hidden')};
+if(supabase){
+  supabase.auth.onAuthStateChange((event,newSession)=>{
+    if(newSession?.user){if(appUserId!==newSession.user.id) startApp(newSession.user)}
+    else if(event==='SIGNED_OUT'){
+      user=null;appUserId=null;workouts=[];
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('auth').classList.remove('hidden');
+    }
+  });
+}
+window.signOut=async()=>{if(supabase) await supabase.auth.signOut();};
 function show(p){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('pageTitle').textContent=({home:'Pregled',create:'Nov trening',plan:'Tedenski načrt',history:'Zgodovina'})[p];render()}
 const exerciseCatalog=[
 {id:'db-bench',name:'Potisk ročk na klopi',muscle:'Prsi',sets:3,reps:10,rest:90,equipment:['bench','dumbbells'],knee:'any',kind:'strength',art:'bench',how:'Lezi na klop, lopatici nežno približaj. Ročki spuščaj ob prsni koš, nato ju kontrolirano potisni navzgor.',tips:'Ne odbijaj uteži in ne pretirano usloči križa.'},
