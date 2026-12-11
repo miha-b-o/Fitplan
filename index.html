@@ -25,16 +25,20 @@ input,select,textarea{width:100%;background:#111712;border:1px solid var(--line)
 <section id="auth">
  <div class="logo">FITPLAN / PERSONAL TRAINING</div>
  <h1>Dobrodošel v FitPlanu</h1>
- <p class="muted">Prijavi se v svoj osebni račun. Treningi in statistika so ločeni za vsakega uporabnika.</p>
+ <p class="muted">Prijava z e-pošto. Po prvi prijavi ostaneš prijavljen tudi po zaprtju aplikacije.</p>
  <div class="card">
-  <label>E-POŠTA</label><input id="email" type="email" autocomplete="username" placeholder="ime@primer.si">
-  <label>GESLO</label><input id="password" type="password" autocomplete="current-password" placeholder="Geslo">
-  <button style="width:100%" onclick="signIn()">Prijava</button>
-  <div class="status" id="authStatus">Za prvi račun uporabi registracijo spodaj.</div>
-  <button class="secondary" style="width:100%" onclick="signUp()">Ustvari prvi račun</button>
-  <p class="hint">Drugi račun ustvari lastnik projekta v Supabase nadzorni plošči (Authentication → Users → Add user). Gesla ne deli v klepetu.</p>
+  <label>E-POŠTA</label>
+  <input id="email" type="email" autocomplete="email" placeholder="ime@primer.si">
+  <button id="sendCodeBtn" style="width:100%" onclick="sendCode()">Pošlji prijavno kodo</button>
+  <div id="codeArea" class="hidden">
+   <label>6-MESTNA KODA IZ E-POŠTE</label>
+   <input id="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+   <button style="width:100%" onclick="verifyCode()">Potrdi kodo in prijavi</button>
+  </div>
+  <div class="status" id="authStatus">Vpiši e-poštni naslov za prijavo.</div>
  </div>
- <p class="hint">Za delovanje prijave mora biti v datoteki app-config.js nastavljen Supabase URL in anon ključ.</p>
+ <p class="hint">Vsak uporabnik uporablja svoj e-poštni naslov. Treningi ostanejo ločeni.</p>
+ <p class="hint">Za delovanje mora biti v app-config.js nastavljen Supabase URL in anon ključ.</p>
 </section>
 <div id="app" class="hidden">
 <header><div class="brand">FITPLAN / PERSONAL TRAINING</div><div class="top"><h1 id="pageTitle">Pregled</h1><div style="text-align:right"><div class="date" id="today"></div><button class="secondary small" style="margin-top:5px;padding:6px 9px" onclick="signOut()">Odjava</button></div></div></header>
@@ -85,8 +89,27 @@ const slDate=d=>new Date(d).toLocaleDateString('sl-SI',{day:'2-digit',month:'2-d
 document.getElementById('today').textContent=new Date().toLocaleDateString('sl-SI',{weekday:'short',day:'numeric',month:'short'});
 document.querySelectorAll('#muscles .chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
 function authMsg(t){document.getElementById('authStatus').textContent=t}
-window.signIn=async()=>{if(!supabase){authMsg('Supabase še ni nastavljen. Najprej izpolni app-config.js.');return}let {data,error}=await supabase.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){authMsg(error.message);return}await startApp(data.user)};
-window.signUp=async()=>{if(!supabase){authMsg('Supabase še ni nastavljen. Najprej izpolni app-config.js.');return}let {data,error}=await supabase.auth.signUp({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){authMsg(error.message);return}authMsg(data.session?'Račun ustvarjen.':'Preveri e-pošto in potrdi registracijo.')};
+window.sendCode=async()=>{
+  if(!supabase){authMsg('Supabase še ni nastavljen.');return}
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  if(!email){authMsg('Najprej vpiši e-poštni naslov.');return}
+  const btn=document.getElementById('sendCodeBtn');btn.disabled=true;authMsg('Pošiljam prijavno kodo ...');
+  const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+  btn.disabled=false;
+  if(error){authMsg('Napaka: '+error.message);return}
+  document.getElementById('codeArea').classList.remove('hidden');
+  authMsg('Koda je poslana na tvoj e-poštni naslov. Preveri tudi neželeno pošto.');
+};
+window.verifyCode=async()=>{
+  if(!supabase){authMsg('Supabase še ni nastavljen.');return}
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const token=document.getElementById('emailCode').value.trim();
+  if(!email||!token){authMsg('Vpiši e-pošto in prejeto kodo.');return}
+  authMsg('Preverjam kodo ...');
+  const {data,error}=await supabase.auth.verifyOtp({email,token,type:'email'});
+  if(error){authMsg('Koda ni pravilna ali je potekla: '+error.message);return}
+  await startApp(data.user);
+};
 let appUserId=null;
 async function startApp(u){
   if(!u)return;
