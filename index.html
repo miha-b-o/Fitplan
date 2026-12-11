@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101310"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FitPlan">
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png">
+<title>FitPlan</title>
+<style>
+:root{color-scheme:dark;--bg:#101310;--panel:#1a201b;--panel2:#222a23;--muted:#9ba79c;--text:#f2f6f0;--accent:#b8f36b;--line:#303a31}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:20px 18px 13px;position:sticky;top:0;background:#101310ed;backdrop-filter:blur(14px);z-index:3;border-bottom:1px solid #252d26}
+.brand{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:800}.top{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.top h1{font-size:25px;margin:0}.date{color:var(--muted);font-size:11px}
+main{padding:16px;max-width:680px;margin:auto}.hero{background:linear-gradient(135deg,#283624,#1b251c);border:1px solid #3c4c36;border-radius:20px;padding:18px;margin-bottom:16px}.eyebrow{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:1.2px}.hero h2{font-size:22px;margin:8px 0}.hero p{color:#c1cbbf;line-height:1.5;margin:0 0 14px}
+button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#14200d;font-weight:800;font-size:14px;cursor:pointer}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#462522;color:#ffb6a9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 20px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px}.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--muted)}
+h3{font-size:17px;margin:20px 0 11px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}.tag{display:inline-block;background:#293526;color:var(--accent);padding:5px 9px;border-radius:20px;font-size:11px;margin:3px 4px 0 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171d18f2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:var(--muted);padding:7px 2px;font-size:11px;border-radius:10px}nav button.active{color:var(--accent);background:#283326}nav span{display:block;font-size:18px;margin-bottom:2px}
+input,select,textarea{width:100%;background:#111712;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);font:inherit;margin:6px 0 11px}label{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}.chip{padding:8px 11px;border:1px solid var(--line);border-radius:22px;color:var(--muted);font-size:12px}.chip.on{background:#293826;border-color:#789d4c;color:var(--accent)}
+.exercise{display:grid;grid-template-columns:minmax(0,1fr) 55px 60px 60px;gap:6px;align-items:center}.exercise input{margin:0;padding:9px}.hidden{display:none}.empty{text-align:center;padding:25px 10px;color:var(--muted)}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:var(--panel);border:1px solid var(--line);border-radius:11px;text-align:center;padding:9px 2px;font-size:10px;color:var(--muted)}.day b{display:block;color:var(--text);font-size:14px;margin:5px 0}.day.done{border-color:#71974c;background:#202b1d}.toast{position:fixed;bottom:88px;left:18px;right:18px;background:#d6ffad;color:#14200d;padding:12px;border-radius:12px;text-align:center;font-weight:700;display:none}
+#auth{max-width:480px;margin:7vh auto;padding:18px}#auth .logo{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:900}#auth h1{font-size:29px;margin:10px 0}#auth .card{padding:20px}.hint{font-size:12px;line-height:1.5;color:var(--muted)}.status{font-size:12px;color:var(--muted);margin:7px 0}
+</style>
+</head>
+<body>
+<section id="auth">
+ <div class="logo">FITPLAN / PERSONAL TRAINING</div>
+ <h1>Dobrodošel v FitPlanu</h1>
+ <p class="muted">Prijavi se v svoj osebni račun. Treningi in statistika so ločeni za vsakega uporabnika.</p>
+ <div class="card">
+  <label>E-POŠTA</label><input id="email" type="email" autocomplete="username" placeholder="ime@primer.si">
+  <label>GESLO</label><input id="password" type="password" autocomplete="current-password" placeholder="Geslo">
+  <button style="width:100%" onclick="signIn()">Prijava</button>
+  <div class="status" id="authStatus">Za prvi račun uporabi registracijo spodaj.</div>
+  <button class="secondary" style="width:100%" onclick="signUp()">Ustvari prvi račun</button>
+  <p class="hint">Drugi račun ustvari lastnik projekta v Supabase nadzorni plošči (Authentication → Users → Add user). Gesla ne deli v klepetu.</p>
+ </div>
+ <p class="hint">Za delovanje prijave mora biti v datoteki app-config.js nastavljen Supabase URL in anon ključ.</p>
+</section>
+<div id="app" class="hidden">
+<header><div class="brand">FITPLAN / PERSONAL TRAINING</div><div class="top"><h1 id="pageTitle">Pregled</h1><div style="text-align:right"><div class="date" id="today"></div><button class="secondary small" style="margin-top:5px;padding:6px 9px" onclick="signOut()">Odjava</button></div></div></header>
+<main>
+<section id="home">
+<div class="hero"><div class="eyebrow">TVOJ OSEBNI TRENER</div><h2>Pozdravljen, <span id="firstName">športnik</span>.</h2><p>Izberi trening, zabeleži rezultate in spremljaj svoj napredek.</p><button onclick="show('create')">＋ Ustvari trening</button></div>
+<div class="stats"><div class="stat"><b id="weekCount">0</b><span>treningov ta teden</span></div><div class="stat"><b id="totalCount">0</b><span>vseh treningov</span></div><div class="stat"><b id="totalMinutes">0</b><span>minut skupaj</span></div></div>
+<h3>Ta teden</h3><div class="week" id="week"></div><h3>Nedavne aktivnosti</h3><div id="recent"></div>
+</section>
+<section id="create" class="hidden"><div class="card">
+<label>IME TRENINGA</label><input id="wname" placeholder="Npr. Zgornji del telesa">
+<label>VRSTA</label><select id="wtype"><option>Moč / fitnes</option><option>Kardio</option><option>Tek</option><option>Športne aktivnosti</option><option>Kolesarjenje</option><option>Mobilnost in raztezanje</option></select>
+<div class="grid"><div><label>TRAJANJE (min)</label><input id="wtime" type="number" min="1" value="45"></div><div><label>INTENZIVNOST</label><select id="intensity"><option>Zmerna</option><option>Lahka</option><option>Visoka</option></select></div></div>
+<label>MIŠIČNE SKUPINE</label><div class="chips" id="muscles"><span class="chip">Prsi</span><span class="chip">Hrbet</span><span class="chip">Ramena</span><span class="chip">Roke</span><span class="chip">Noge</span><span class="chip">Jedro</span><span class="chip">Celotno telo</span></div>
+<label>VAJE – serije, ponovitve in kg</label><div id="exercises"></div>
+<div class="row" style="margin:10px 0"><button class="secondary" onclick="addExercise()">＋ Ročno dodaj vajo</button><button class="secondary" onclick="toggleLibrary()">Knjižnica vaj</button></div>
+<div id="library" class="card hidden"><div class="row"><strong>Izberi vajo</strong><button class="secondary" onclick="toggleLibrary()">Zapri</button></div><div id="libraryItems"></div></div>
+<div id="exerciseGuide" class="card hidden"></div>
+<button style="width:100%" onclick="saveWorkout()">Shrani trening</button></div></section>
+<section id="history" class="hidden"><h3>Arhiv treningov</h3><div id="historyList"></div></section>
+<section id="plan" class="hidden"><div class="hero"><div class="eyebrow">TEDENSKI NAČRT</div><h2>Ustvari ritem, ki ga lahko vzdržuješ.</h2><p>Prilagodi število treningov in cilj.</p></div><div class="card"><label>ŠTEVILO TRENINGOV NA TEDEN</label><select id="days"><option value="3">3 treningi</option><option value="4" selected>4 treningi</option><option value="5">5 treningov</option><option value="6">6 treningov</option></select><label>GLAVNI CILJ</label><select id="goal"><option>Moč in mišična masa</option><option>Splošna kondicija</option><option>Vzdržljivost</option><option>Mobilnost in regeneracija</option></select><button style="width:100%" onclick="makePlan()">Predlagaj tedenski načrt</button></div><div id="planResult"></div></section>
+</main>
+<nav><button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Domov</button><button data-page="create" onclick="show('create')"><span>＋</span>Trening</button><button data-page="plan" onclick="show('plan')"><span>▦</span>Načrt</button><button data-page="history" onclick="show('history')"><span>◷</span>Zgodovina</button></nav>
+<div class="toast" id="toast"></div>
+</div>
+<script src="./app-config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const cfg=window.FITPLAN_CONFIG||{};
+const configured=cfg.supabaseUrl&&cfg.supabaseAnonKey;
+const supabase=configured?createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+let user=null,workouts=[];
+const slDate=d=>new Date(d).toLocaleDateString('sl-SI',{day:'2-digit',month:'2-digit',year:'numeric'});
+document.getElementById('today').textContent=new Date().toLocaleDateString('sl-SI',{weekday:'short',day:'numeric',month:'short'});
+document.querySelectorAll('#muscles .chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+function authMsg(t){document.getElementById('authStatus').textContent=t}
+window.signIn=async()=>{if(!supabase){authMsg('Supabase še ni nastavljen. Najprej izpolni app-config.js.');return}let {data,error}=await supabase.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){authMsg(error.message);return}await startApp(data.user)};
+window.signUp=async()=>{if(!supabase){authMsg('Supabase še ni nastavljen. Najprej izpolni app-config.js.');return}let {data,error}=await supabase.auth.signUp({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){authMsg(error.message);return}authMsg(data.session?'Račun ustvarjen.':'Preveri e-pošto in potrdi registracijo.')};
+async function startApp(u){user=u;document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('firstName').textContent=(u.email||'športnik').split('@')[0];await loadWorkouts();render();show('home')}
+const {data:{session}}=supabase?await supabase.auth.getSession():{data:{session:null}};
+if(session) await startApp(session.user);
+window.signOut=async()=>{await supabase.auth.signOut();user=null;workouts=[];document.getElementById('app').classList.add('hidden');document.getElementById('auth').classList.remove('hidden')};
+function show(p){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('pageTitle').textContent=({home:'Pregled',create:'Nov trening',plan:'Tedenski načrt',history:'Zgodovina'})[p];render()}
+const exerciseCatalog=[
+{name:'Počep',muscle:'Noge',sets:3,reps:10,rest:90,how:'Stopala približno v širini ramen. Boke potisni nazaj in kolena usmerjaj v smeri prstov. Spusti se le tako globoko, da ohraniš stabilen trup in neboleč obseg gibanja. Potisni se navzgor skozi celo stopalo.',tips:'Ne sesedaj kolen navznoter in ne zaokrožuj spodnjega dela hrbta.'},
+{name:'Romunski mrtvi dvig',muscle:'Zadnja stegenska / zadnjica',sets:3,reps:10,rest:120,how:'Kolena rahlo pokrči. Boke potiskaj nazaj, uteži naj drsijo blizu nog. Spuščaj se do občutka raztezanja zadnjih stegenskih mišic, nato iztegni boke.',tips:'Gib vodi iz kolkov; hrbet naj ostane nevtralen.'},
+{name:'Potisk ročk na klopi',muscle:'Prsi',sets:3,reps:10,rest:90,how:'Lezi na klop, stopala naj bodo na tleh. Ročki spusti ob straneh prsnega koša z nadzorom, komolci naj ne silijo previsoko. Potisni ročki navzgor brez sunkov.',tips:'Lopatice naj bodo stabilne; ne odbijaj uteži.'},
+{name:'Sklece',muscle:'Prsi / triceps',sets:3,reps:8,rest:60,how:'Dlani postavi nekoliko širše od ramen. Telo drži v ravni liniji. Spusti prsni koš proti tlom in se odrini nazaj.',tips:'Ne spuščaj bokov in ne dviguj glave.'},
+{name:'Veslanje z ročko',muscle:'Hrbet',sets:3,reps:12,rest:75,how:'Z eno roko se podpri na klop. Hrbet naj bo raven. Komolec vleci ob telesu proti boku, nato ročko počasi spusti.',tips:'Ne obračaj trupa in ne cukaj z ramo.'},
+{name:'Lat pulldown',muscle:'Hrbet',sets:3,reps:10,rest:75,how:'Sedi stabilno, primite drog nekoliko širše od ramen. Povleci ga proti zgornjemu delu prsnega koša in lopatice nežno povleci navzdol.',tips:'Ne vleci za glavo in ne zibaj trupa.'},
+{name:'Ramenski potisk z ročkama',muscle:'Ramena',sets:3,reps:10,rest:90,how:'Sedi ali stoj stabilno. Ročki začni ob ramenih in ju potisni nad glavo, nato počasi vrni v začetni položaj.',tips:'Ne pretirano usloči spodnjega dela hrbta.'},
+{name:'Biceps pregib',muscle:'Biceps',sets:3,reps:12,rest:60,how:'Komolce drži ob trupu. Pokrči komolca in dvigni ročki, nato ju počasi spusti skoraj do iztega.',tips:'Ne pomagaj si z zamahom telesa.'},
+{name:'Plank',muscle:'Jedro',sets:3,reps:30,rest:45,how:'Podpri se na podlakti in prste stopal. Telo naj tvori ravno linijo. Napni trebuh in zadnjico ter enakomerno dihaj.',tips:'Ne spuščaj bokov; čas prilagodi pravilni tehniki.'},
+{name:'Kolesarjenje',muscle:'Kardio',sets:1,reps:30,rest:0,how:'Začni z nekaj minutami lahkega vrtenja. Nato vzdržuj enakomeren tempo, pri katerem lahko še govoriš v krajših stavkih.',tips:'Prilagodi upor in višino sedeža.'},
+{name:'Tek – lahkoten',muscle:'Kardio',sets:1,reps:20,rest:0,how:'Začni s 5 minutami hoje. Tec v pogovornem tempu s sproščenimi rameni in kratkim, naravnim korakom.',tips:'Ob bolečini ali nenavadnem nelagodju zmanjšaj obremenitev ali prekini.'},
+{name:'Razteg upogibalk kolka',muscle:'Mobilnost',sets:2,reps:30,rest:30,how:'Stopi v klečeči izpadni položaj. Medenico nežno zasukaj nazaj in boke pomakni naprej, dokler začutiš blag razteg spredaj na kolku.',tips:'Ne usloči križa in ne sili v bolečino.'}
+];
+window.addExercise=(name='')=>{let d=document.createElement('div');d.className='card';d.innerHTML=`<div class="exercise"><input placeholder="Ime vaje" value="${name.replace(/"/g,'&quot;')}"><input type="number" min="1" value="3" placeholder="ser."><input type="number" min="1" value="10" placeholder="pon."><input type="number" min="0" step="0.5" placeholder="kg"></div><div class="row" style="margin-top:8px"><button class="secondary small" onclick="showGuide(this.parentElement.parentElement.querySelector('input').value)">ⓘ Navodila</button><span class="small muted">Vaja</span></div>`;document.getElementById('exercises').appendChild(d)};
+window.toggleLibrary=()=>{let l=document.getElementById('library');l.classList.toggle('hidden');document.getElementById('libraryItems').innerHTML=exerciseCatalog.map((e,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><strong>${e.name}</strong><div class="small muted">${e.muscle} · ${e.sets} × ${e.reps}</div></div><button onclick="addCatalogExercise(${i})">Dodaj</button></div>`).join('')};
+window.addCatalogExercise=i=>{let e=exerciseCatalog[i];addExercise(e.name);let ins=document.querySelector('#exercises .card:last-child').querySelectorAll('input');ins[1].value=e.sets;ins[2].value=e.reps;document.getElementById('library').classList.add('hidden')};
+window.showGuide=name=>{let e=exerciseCatalog.find(x=>x.name.toLowerCase()===name.toLowerCase());let g=document.getElementById('exerciseGuide');g.innerHTML=e?`<strong>${e.name} · ${e.muscle}</strong><p>${e.how}</p><p class="small muted"><b>Pazi:</b> ${e.tips}</p><p class="small">Priporočilo: <b>${e.sets} serije × ${e.reps} ponovitev</b> · Odmor ${e.rest} s</p>`:'<strong>Navodila še niso na voljo.</strong>';g.classList.remove('hidden')};
+window.saveWorkout=async()=>{if(!user)return;let name=document.getElementById('wname').value.trim()||document.getElementById('wtype').value;let ex=[...document.querySelectorAll('#exercises .card')].map(e=>{let a=e.querySelectorAll('input');return {name:a[0].value,sets:a[1].value,reps:a[2].value,kg:a[3].value}}).filter(e=>e.name);let muscles=[...document.querySelectorAll('#muscles .on')].map(e=>e.textContent);let w={user_id:user.id,name,type:document.getElementById('wtype').value,minutes:+document.getElementById('wtime').value||0,intensity:document.getElementById('intensity').value,muscles,exercises:ex,date:new Date().toISOString()};let {error}=await supabase.from('workouts').insert(w);if(error){toast('Napaka pri shranjevanju: '+error.message);return}await loadWorkouts();document.getElementById('wname').value='';document.getElementById('exercises').innerHTML='';toast('Trening je shranjen.');show('home')};
+async function loadWorkouts(){let {data,error}=await supabase.from('workouts').select('*').order('date',{ascending:false});if(error){toast('Napaka pri nalaganju: '+error.message);return}workouts=data||[]}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
+function render(){if(!user)return;let now=new Date(),start=new Date(now);start.setDate(now.getDate()-((now.getDay()+6)%7));start.setHours(0,0,0,0);let thisWeek=workouts.filter(w=>new Date(w.date)>=start);document.getElementById('weekCount').textContent=thisWeek.length;document.getElementById('totalCount').textContent=workouts.length;document.getElementById('totalMinutes').textContent=workouts.reduce((a,w)=>a+(w.minutes||0),0);let names=['Pon','Tor','Sre','Čet','Pet','Sob','Ned'];document.getElementById('week').innerHTML=names.map((n,i)=>{let d=new Date(start);d.setDate(start.getDate()+i);let done=thisWeek.some(w=>new Date(w.date).toDateString()===d.toDateString());return `<div class="day ${done?'done':''}">${n}<b>${d.getDate()}</b>${done?'●':'·'}</div>`}).join('');let item=w=>`<div class="card"><div class="row"><strong>${esc(w.name)}</strong><span class="small muted">${slDate(w.date)}</span></div><div class="muted small" style="margin-top:7px">${esc(w.type)} · ${w.minutes} min · ${esc(w.intensity||'')}</div>${(w.muscles||[]).map(m=>`<span class="tag">${esc(m)}</span>`).join('')}<div class="small muted" style="margin-top:8px">${(w.exercises||[]).map(e=>`${esc(e.name)} ${e.sets?e.sets+' × ':''}${e.reps||''} ${e.kg?e.kg+' kg':''}`).join(' · ')}</div></div>`;document.getElementById('recent').innerHTML=workouts.slice(0,3).map(item).join('')||'<div class="empty">Še nimaš zabeleženih treningov.</div>';document.getElementById('historyList').innerHTML=workouts.map(item).join('')||'<div class="empty">Tukaj se bodo zbirali tvoji treningi.</div>'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.makePlan=()=>{let n=+document.getElementById('days').value,g=document.getElementById('goal').value;let sets=g.includes('Vzdržljivost')?['Tek ali kolo – intervali','Kardio v enakomernem tempu','Daljša vzdržljivostna vadba','Mobilnost in raztezanje','Lahka regeneracija','Športna aktivnost']:g.includes('Mobilnost')?['Mobilnost celega telesa','Lahka moč in stabilizacija','Raztezanje in regeneracija','Mobilnost kolkov in ramen','Sprehod ali lahka aktivnost']:['Moč – zgornji del telesa','Moč – spodnji del telesa','Kardio ali športna aktivnost','Moč – celo telo','Kardio + jedro','Mobilnost in regeneracija'];let days=['Ponedeljek','Torek','Sreda','Četrtek','Petek','Sobota','Nedelja'];let chosen=n===3?[0,2,5]:n===4?[0,2,4,6]:n===5?[0,1,3,5,6]:[0,1,2,3,5,6];document.getElementById('planResult').innerHTML='<h3>Predlagan razpored</h3>'+days.map((d,i)=>`<div class="card row"><div><strong>${d}</strong><div class="small muted">${chosen.includes(i)?sets[chosen.indexOf(i)%sets.length]:'Počitek / regeneracija'}</div></div><span class="tag">${chosen.includes(i)?'TRENING':'POČITEK'}</span></div>`).join('')};
+window.show=show;window.signOut=signOut;
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script>
+</body></html>
