@@ -74,10 +74,11 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const cfg=window.FITPLAN_CONFIG||{};
 const configured=cfg.supabaseUrl&&cfg.supabaseAnonKey;
 // Seja ostane shranjena v tem brskalniku tudi po zaprtju aplikacije.
+// PKCE shrani verifier v localStorage; prijavna povezava mora biti odprta v istem Safariju, kjer je bila zahtevana.
 // Ne uporabljamo sessionStorage; Supabase varno shrani in osvežuje prijavno sejo.
 const supabase=configured?createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{
   auth:{
-    flowType:'implicit',
+    flowType:'pkce',
     persistSession:true,
     autoRefreshToken:true,
     detectSessionInUrl:true,
@@ -132,7 +133,7 @@ if(supabase){
     if(session?.user) await startApp(session.user);
   } catch(err) { authMsg('Seje ni bilo mogoče obnoviti. Prijavi se ponovno: '+err.message); }
   // iOS PWA/Safari can restore the page from memory; re-check the persisted session on return.
-  const restoreSession=async()=>{const {data:{session:s}}=await supabase.auth.getSession();if(s?.user&&appUserId!==s.user.id) await startApp(s.user);};
+  const restoreSession=async()=>{const {data:{session:s},error}=await supabase.auth.getSession();if(error){authMsg('Napaka pri obnovi seje: '+error.message);return;}if(s?.user) await startApp(s.user);};
   window.addEventListener('pageshow',restoreSession);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) restoreSession();});
 }
